@@ -657,20 +657,58 @@ const RUNBOOKS = [
   ["Deployment rollback", ["checkout", "payment", "storefront"], "platform", 5],
   ["Database connection exhaustion", ["inventory"], "fulfilment", 1],
 ] as const;
+const RUNBOOK_SECTIONS = [
+  { heading: "Diagnose", body: "Check the error rate and the latest rollout." },
+  { heading: "Remediate", body: "If errors began with a new revision, propose ROLLBACK_DEPLOYMENT." },
+  { heading: "Verify", body: "Verify recovery against the pre-incident baseline before resolving." },
+];
+// The API's RunbookOut shape: the stored Markdown (front matter and ## sections) plus the parsed sections.
 const runbooks = () => ({
   items: RUNBOOKS.map(([title, svc, owner, version], n) => ({
     id: id(200 + n),
     slug: title.toLowerCase().replace(/ /g, "-"),
     title,
     services: svc,
+    environment: "all",
     owner,
     version,
     status: "active",
     source_url: null,
     updated_at: ago(60 * 24 * (n + 1)),
-    content: `# ${title}\n\nOwner: ${owner}. Version ${version}.\n\n1. Check the error rate and the latest rollout.\n2. If errors began with a new revision, propose ROLLBACK_DEPLOYMENT.\n3. Verify recovery against the pre-incident baseline before resolving.`,
+    content: [
+      `---\ntitle: ${title}\nservices: [${svc.join(", ")}]\nowner: ${owner}\nversion: ${version}\n---\n\n# ${title}`,
+      ...RUNBOOK_SECTIONS.map((s) => `## ${s.heading}\n\n${s.body}`),
+    ].join("\n\n"),
+    sections: RUNBOOK_SECTIONS,
   })),
 });
+
+/** Runbook search as RunbookHits: one hit per section, scored by the share of query words it contains. */
+const runbookHits = (q: string) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = runbooks().items.flatMap((rb) =>
+    rb.sections.map((s) => {
+      const text = `${rb.title} ${rb.services.join(" ")} ${s.heading} ${s.body}`.toLowerCase();
+      return {
+        runbook_id: rb.id,
+        runbook_slug: rb.slug,
+        title: rb.title,
+        heading: s.heading,
+        content: s.body,
+        score: words.length ? words.filter((w) => text.includes(w)).length / words.length : 0,
+        version: rb.version,
+        source_url: null,
+        flagged: false,
+      };
+    }),
+  );
+  return {
+    items: hits
+      .filter((h) => h.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10),
+  };
+};
 
 // Numbers from the recorded evaluation (ml/evaluation/report-v1.json): on the held-out
 // runs the rolling z-score baseline wins, so the Isolation Forest stays in shadow mode.
@@ -800,7 +838,8 @@ export function answer(method: string, path: string, search: URLSearchParams, bo
     if (path === "/api/v1/services") return json(services());
     if (path === "/api/v1/topology") return json(topology());
     if (path === "/api/v1/incident-metrics") return json(metrics());
-    if (path === "/api/v1/runbooks" || path === "/api/v1/runbooks/search") return json(runbooks());
+    if (path === "/api/v1/runbooks") return json(runbooks());
+    if (path === "/api/v1/runbooks/search") return json(runbookHits(search.get("q") ?? ""));
     if (path === "/api/v1/ml/models") return json({ items: [model(3, "shadow"), model(2, "retired")] });
     if (path === "/api/v1/ml/shadow")
       return json({
@@ -872,10 +911,14 @@ export function answer(method: string, path: string, search: URLSearchParams, bo
     const pm = postmortem();
     return pm ? json(pm) : notFound();
   }
-  if ((r = m(/^\/api\/v1\/incidents\/([^/]+)\/investigation$/))) return json(investigation(), 202);
+  if ((r = m(/^\/api\/v1\/incidents\/([^/]+)\/investigation$/)) && r[1] === DEMO_INCIDENT_ID)
+    return json(investigation(), 202);
+  // State changes the replay cannot show: say so (409 with a message, which the incident actions display).
   if ((r = m(/^\/api\/v1\/incidents\/([^/]+)(\/[a-z]+)?$/))) {
     const found = allIncidents().find((i) => i.id === r![1]);
-    return found ? json(found) : notFound();
+    if (!found) return notFound();
+    const hint = found.id === DEMO_INCIDENT_ID ? " Approve or reject the proposed rollback instead." : "";
+    return json({ detail: { code: "demo", message: `This action is not available in the demo.${hint}` } }, 409);
   }
   void body;
   return json({ detail: "This action is not available in the demo." }, 403);
