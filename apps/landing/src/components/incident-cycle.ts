@@ -5,7 +5,7 @@ export type Phase = "healthy" | "failing" | "investigating" | "remediating" | "r
 
 export const PHASES: { phase: Phase; seconds: number; caption: string }[] = [
   { phase: "healthy", seconds: 3, caption: "All five services healthy" },
-  { phase: "failing", seconds: 3, caption: "Faulty checkout release · error rate 47 % · incident opened" },
+  { phase: "failing", seconds: 3, caption: "Faulty checkout release · error rate ~50 % · incident opened" },
   { phase: "investigating", seconds: 3.5, caption: "Agents investigating · evidence cited · rollback proposed" },
   { phase: "remediating", seconds: 2.5, caption: "Approved by the incident commander · rolling back" },
   { phase: "recovered", seconds: 3, caption: "Recovery verified against baseline · postmortem drafted" },
