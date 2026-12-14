@@ -43,14 +43,17 @@ export async function UserMenu() {
           <li className="rounded-full border border-border px-2 py-0.5 text-xs text-fg-muted">No role</li>
         )}
       </ul>
-      <form action="/auth/logout" method="post">
-        <button
-          type="submit"
-          className="w-full rounded-sm border border-border px-3 py-1.5 text-sm text-fg-secondary transition-colors duration-(--duration-instant) hover:border-border-strong hover:bg-surface-3 hover:text-fg"
-        >
-          Sign out
-        </button>
-      </form>
+      {/* The static demo has no session to end. */}
+      {process.env.NEXT_PUBLIC_DEMO !== "1" && (
+        <form action="/auth/logout" method="post">
+          <button
+            type="submit"
+            className="w-full rounded-sm border border-border px-3 py-1.5 text-sm text-fg-secondary transition-colors duration-(--duration-instant) hover:border-border-strong hover:bg-surface-3 hover:text-fg"
+          >
+            Sign out
+          </button>
+        </form>
+      )}
     </div>
   );
 }
