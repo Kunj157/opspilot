@@ -110,8 +110,8 @@ export function Hero() {
           </motion.div>
           <motion.dl variants={rise} className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-fg-muted">
             {[
-              ["~90 s", "fault to incident"],
-              ["~15 s", "agent investigation"],
+              ["1–2 min", "fault to incident"],
+              ["~20 s", "agent investigation"],
               ["3 min", "approve to verified"],
             ].map(([value, label]) => (
               <div key={label} className="flex items-baseline gap-2">
