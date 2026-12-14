@@ -21,3 +21,8 @@ trustPolicyExclude:
   - eslint-import-resolver-typescript@3.10.1
   - semver@6.3.1
   - undici-types@6.21.0
+
+# cross-spawn <7.1.1 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f)
+# comes in through @react-three/drei > cross-env; keep it on the fixed 7.x line.
+overrides:
+  cross-spawn@7: ^7.1.2
