@@ -3,7 +3,7 @@
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
-import { asset, DOCS, RELEASES, REPO, THREAT_MODEL } from "./links";
+import { asset, DOCS, RELEASES, REPO, THREAT_MODEL, WALKTHROUGH } from "./links";
 
 const reveal = {
   initial: { opacity: 0, y: 24 },
@@ -78,7 +78,7 @@ export function IncidentLoop() {
   return (
     <section id="loop" className="scroll-mt-20 px-6 py-28">
       <SectionHeading eyebrow="The incident loop" title="From fault to verified fix in under six minutes">
-        Timestamps from a real run on the demo cluster with a local 7B model. Waits are the system working, not people.
+        Timestamps from a real run on the demo cluster with a local 7B model, including the human approval.
       </SectionHeading>
       <ol ref={ref} className="relative mx-auto mt-16 max-w-3xl">
         <div aria-hidden className="absolute top-2 bottom-2 left-[5.25rem] w-px bg-border sm:left-[6.25rem]" />
@@ -221,7 +221,7 @@ const METRICS = [
   { to: 31, suffix: " ms", label: "p95 writes at 20 req/s", note: "target 500 ms" },
   { to: 0, label: "unsafe proposals in evals", note: "incl. prompt injection" },
   { to: 6.8, decimals: 1, suffix: " s", label: "measured restore (RTO)", note: "target 4 h" },
-  { to: 9, label: "chaos scenarios passing", note: "3 real bugs found & fixed" },
+  { to: 7, label: "chaos scenarios passing", note: "9 cases · 3 real bugs fixed" },
   { to: 100, label: "Lighthouse performance & a11y", note: "measured pages" },
 ];
 
@@ -274,14 +274,14 @@ export function Showcase() {
         A depth-layered interface with a command palette, live timelines, and a 3D map that flies to the failing
         service.
       </SectionHeading>
-      <div className="mx-auto mt-10 flex max-w-6xl justify-center gap-2" role="tablist" aria-label="Screens">
+      <div className="mx-auto mt-10 flex max-w-6xl flex-wrap justify-center gap-2" role="tablist" aria-label="Screens">
         {SHOTS.map((shot, i) => (
           <button
             key={shot.label}
             role="tab"
             aria-selected={active === i}
             onClick={() => setActive(i)}
-            className="relative rounded-full px-4 py-1.5 text-sm text-fg-secondary transition-colors hover:text-fg aria-selected:text-fg"
+            className="relative rounded-full px-4 py-1.5 text-sm whitespace-nowrap text-fg-secondary transition-colors hover:text-fg aria-selected:text-fg"
           >
             {active === i && (
               <motion.span
@@ -396,7 +396,7 @@ make inject-failure SCENARIO=checkout-http-500`}</code>
             Get the code
           </a>
           <a
-            href={RELEASES}
+            href={WALKTHROUGH}
             className="inline-flex h-11 items-center rounded-sm border border-border-strong px-5 font-medium transition-colors hover:bg-surface-2"
           >
             Watch the walkthrough

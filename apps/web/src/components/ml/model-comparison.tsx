@@ -151,13 +151,16 @@ const SHADOW_COLUMNS: Column<ShadowRow>[] = [
 
 function ShadowTable({ shadow }: { shadow: Shadow }) {
   if (!shadow.model) return <p className="text-sm text-fg-muted">No model is running in shadow mode.</p>;
+  // On a phone the five columns are wider than the screen: scroll the table, not the page.
   return (
-    <DataTable
-      caption="Shadow predictions by service"
-      columns={SHADOW_COLUMNS}
-      rows={shadow.services}
-      rowKey={(row) => row.service_id}
-    />
+    <div className="overflow-x-auto">
+      <DataTable
+        caption="Shadow predictions by service"
+        columns={SHADOW_COLUMNS}
+        rows={shadow.services}
+        rowKey={(row) => row.service_id}
+      />
+    </div>
   );
 }
 

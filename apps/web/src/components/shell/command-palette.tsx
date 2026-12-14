@@ -77,13 +77,18 @@ function useCommands(navigate: (href: string) => void): Command[] {
           },
         ]
       : []),
-    {
-      id: "action:sign-out",
-      group: "Actions",
-      label: "Sign out",
-      keywords: "log out logout",
-      run: () => (document.getElementById("palette-sign-out") as HTMLFormElement | null)?.requestSubmit(),
-    },
+    // The static demo has no session to end.
+    ...(process.env.NEXT_PUBLIC_DEMO === "1"
+      ? []
+      : [
+          {
+            id: "action:sign-out",
+            group: "Actions",
+            label: "Sign out",
+            keywords: "log out logout",
+            run: () => (document.getElementById("palette-sign-out") as HTMLFormElement | null)?.requestSubmit(),
+          },
+        ]),
     ...(incidents.data ?? []).map((incident) => ({
       id: `incident:${incident.id}`,
       group: "Incidents",

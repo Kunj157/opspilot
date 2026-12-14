@@ -343,10 +343,19 @@ jobs:
         # lockfile versions as they are instead of re-resolving them (which
         # needs each project's Python version).
         run: |
+          # orjson 3.13.0 (transitive through langgraph and langsmith) has four advisories
+          # with no fixed release yet (checked 2026-12-14). Time-boxed like .trivyignore:
+          # after 2026-12-28 they count again. Drop this once a fixed orjson is out.
+          ignore=()
+          if [[ "$(date -u +%F)" < "2026-12-29" ]]; then
+            for id in PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406; do
+              ignore+=(--ignore-vuln "$id")
+            done
+          fi
           for project in apps/api ml demo/services; do
             echo "::group::$project"
             (cd "$project" && uv export --no-hashes --no-emit-project -q > /tmp/requirements.txt)
-            uvx pip-audit -r /tmp/requirements.txt --no-deps --disable-pip
+            uvx pip-audit -r /tmp/requirements.txt --no-deps --disable-pip "${ignore[@]}"
             echo "::endgroup::"
           done
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0

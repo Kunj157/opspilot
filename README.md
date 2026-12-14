@@ -53,8 +53,10 @@ Recorded on the live demo with the local model; `make demo-record` and
    dashboard shows detection delay, agent outcomes, tool errors, tokens,
    cost, approval rate, MTTA, and MTTR.
 
-Measured on the demo: detection in about 60–95 s, investigation in about
-10 s, approval to rollback in 1 s, resolved 3 min 20 s later.
+Measured on the walkthrough recordings (local 7B model; see `shot-list.md` on
+the [v1.0.0 release](https://github.com/Kunj157/opspilot/releases/tag/v1.0.0)):
+detection 70 s and about 1.8 min after the faulty release, rollback in the
+same second as the approval, recovery verified and resolved 3 min 13 s later.
 
 ## What it does
 
@@ -273,7 +275,7 @@ Details and the report: [`ml/`](ml/README.md).
 | Unit (pytest, Vitest) | Domain rules, policies, adapters, components, contrast tokens | `make test` |
 | Integration (Testcontainers: PostgreSQL, Redis, Redpanda) | Real queries, authorization (401/403/cross-org), idempotency, events, security boundaries | `make test-integration` |
 | Contract | The typed client matches the OpenAPI schema | CI |
-| End to end (Playwright) | User journeys on the full stack, plus visual regression snapshots of 11 pages | `make test-e2e` |
+| End to end (Playwright) | User journeys on the full stack, plus 11 visual regression snapshots (9 pages, a phone layout, the command palette) | `make test-e2e` |
 | Agent and retrieval evals | Accuracy, groundedness, injection resistance on fixed datasets | `make test-agent` |
 | ML | Feature schema, leakage, determinism, reproducibility | `make test-ml` |
 | Load (k6) | Latency targets for reads, writes, live streams, mixed load | `make test-load` |
